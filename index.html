@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PKSF - CES Comprehensive Interactive Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;900&family=Hind+Siliguri:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* COLOR SYSTEM & CORE DESIGN TOKENS (Modern Vibrant Corporate Style) */
+        :root {
+            --primary: #006A4E; /* PKSF Brand Green */
+            --primary-dark: #003324;
+            --primary-light: #e6f4ea;
+            --sidebar-bg: linear-gradient(180deg, #004D39 0%, #042f2e 100%);
+            --bg-main: linear-gradient(135deg, #f0fdf4 0%, #ecfeff 100%);
+            --bg-card: rgba(255, 255, 255, 0.88);
+            --text-primary: #0f172a; /* Dark Slate */
+            --text-secondary: #334155; /* Slate Gray */
+            --text-muted: #64748b; /* Muted Slate */
+            --border: rgba(0, 106, 78, 0.12);
+            --success: #10b981; /* Emerald Green */
+            --warning: #f59e0b; /* Amber */
+            --danger: #ef4444; /* Coral Red */
+            --info: #3b82f6; /* Soft Blue */
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 22px;
+            --shadow-sm: 0 4px 10px rgba(0, 106, 78, 0.04);
+            --shadow-md: 0 10px 25px rgba(0, 106, 78, 0.06);
+            --shadow-lg: 0 20px 40px rgba(0, 106, 78, 0.1);
+            --sidebar-width: 290px;
+        }
+
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+        }
+        
+        body { 
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+            background: var(--bg-main); 
+            height: 100vh; 
+            width: 100vw;
+            display: flex; 
+            overflow: hidden; 
+            color: var(--text-primary);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Responsive fluid canvas */
+        .dashboard-wrapper {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            overflow: hidden;
+            background: transparent;
+        }
+
+        /* --- SIDEBAR NAVIGATION (Forest Green to Dark Teal Gradient) --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--sidebar-bg);
+            display: flex;
+            flex-direction: column;
+            color: white;
+            padding: 24px 16px;
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            flex-shrink: 0;
+            box-shadow: 4px 0 25px rgba(0, 77, 57, 0.15);
+        }
+
+        /* White Card Housing for the PKSF SVG Logo (Preserved and Styled) */
+        .sidebar-header { 
+            padding: 16px; 
+            text-align: center; 
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: var(--radius-md);
+            margin: 0 4px 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #ffffff;
+            padding: 12px;
+            border-radius: var(--radius-sm);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .sidebar-header h2 { 
+            font-family: 'Poppins', sans-serif;
+            font-size: 11px; 
+            margin-top: 12px; 
+            color: rgba(255, 255, 255, 0.7); 
+            letter-spacing: 1.5px; 
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        /* Dynamic Navigation Button Panel */
+        .nav-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-grow: 1;
+            overflow-y: auto;
+            padding-right: 4px;
+            margin-bottom: 12px;
+        }
+
+        /* Scrollbar styling for navigation panel */
+        .nav-container::-webkit-scrollbar { width: 4px; }
+        .nav-container::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 10px; }
+
+        .nav-instruction {
+            padding: 6px 12px;
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.5);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        /* Clear, High-Visibility Navigation Buttons */
+        .dashboard-btn {
+            width: 100%;
+            padding: 11px 14px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-sm);
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            outline: none;
+        }
+
+        .dashboard-btn i {
+            font-size: 14px;
+            width: 18px;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+            transition: all 0.2s ease;
+        }
+
+        .dashboard-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.1);
+            transform: translateX(4px);
+        }
+
+        /* Dynamic Glowing Icon Hover Effects */
+        button[onclick*="welcome"]:hover i { color: #10b981 !important; text-shadow: 0 0 8px rgba(16, 185, 129, 0.8); }
+        button[onclick*="intention"]:hover i { color: #f97316 !important; text-shadow: 0 0 8px rgba(249, 115, 22, 0.8); }
+        button[onclick*="definition"]:hover i { color: #3b82f6 !important; text-shadow: 0 0 8px rgba(59, 130, 246, 0.8); }
+        button[onclick*="mitigation"]:hover i { color: #8b5cf6 !important; text-shadow: 0 0 8px rgba(139, 92, 246, 0.8); }
+        button[onclick*="roadmap"]:hover i { color: #06b6d4 !important; text-shadow: 0 0 8px rgba(6, 182, 212, 0.8); }
+        button[onclick*="glance"]:hover i { color: #ec4899 !important; text-shadow: 0 0 8px rgba(236, 72, 153, 0.8); }
+        button[onclick*="bank-limits"]:hover i { color: #14b8a6 !important; text-shadow: 0 0 8px rgba(20, 184, 166, 0.8); }
+        button[onclick*="po-limits"]:hover i { color: #09e88f !important; text-shadow: 0 0 8px rgba(9, 232, 143, 0.8); }
+        button[onclick*="bank-disbursed"]:hover i { color: #eab308 !important; text-shadow: 0 0 8px rgba(234, 179, 8, 0.8); }
+        button[onclick*="po-receiving"]:hover i { color: #f43f5e !important; text-shadow: 0 0 8px rgba(244, 63, 94, 0.8); }
+        button[onclick*="decisions"]:hover i { color: #a855f7 !important; text-shadow: 0 0 8px rgba(168, 85, 247, 0.8); }
+        button[onclick*="challenges"]:hover i { color: #ef4444 !important; text-shadow: 0 0 8px rgba(239, 68, 68, 0.8); }
+        button[onclick*="conclusion"]:hover i { color: #6366f1 !important; text-shadow: 0 0 8px rgba(99, 102, 241, 0.8); }
+
+        .dashboard-btn.active {
+            color: white !important;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .dashboard-btn.active i {
+            color: #ffffff !important;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+        }
+
+        /* Distinct Active Navigation Colors & Shadows */
+        button[onclick*="welcome"].active { background: linear-gradient(135deg, #10b981 0%, #059669 100%); box-shadow: 0 0 15px rgba(16, 185, 129, 0.45); }
+        button[onclick*="intention"].active { background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); box-shadow: 0 0 15px rgba(249, 115, 22, 0.45); }
+        button[onclick*="definition"].active { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); box-shadow: 0 0 15px rgba(59, 130, 246, 0.45); }
+        button[onclick*="mitigation"].active { background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); box-shadow: 0 0 15px rgba(139, 92, 246, 0.45); }
+        button[onclick*="roadmap"].active { background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%); box-shadow: 0 0 15px rgba(6, 182, 212, 0.45); }
+        button[onclick*="glance"].active { background: linear-gradient(135deg, #ec4899 0%, #db2777 100%); box-shadow: 0 0 15px rgba(236, 72, 153, 0.45); }
+        button[onclick*="bank-limits"].active { background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%); box-shadow: 0 0 15px rgba(20, 184, 166, 0.45); }
+        button[onclick*="po-limits"].active { background: linear-gradient(135deg, #059669 0%, #004d39 100%); box-shadow: 0 0 15px rgba(5, 150, 105, 0.45); }
+        button[onclick*="bank-disbursed"].active { background: linear-gradient(135deg, #eab308 0%, #ca8a04 100%); box-shadow: 0 0 15px rgba(234, 179, 8, 0.45); }
+        button[onclick*="po-receiving"].active { background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%); box-shadow: 0 0 15px rgba(244, 63, 94, 0.45); }
+        button[onclick*="decisions"].active { background: linear-gradient(135deg, #a855f7 0%, #9333ea 100%); box-shadow: 0 0 15px rgba(168, 85, 247, 0.45); }
+        button[onclick*="challenges"].active { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); box-shadow: 0 0 15px rgba(239, 68, 68, 0.45); }
+        button[onclick*="conclusion"].active { background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); box-shadow: 0 0 15px rgba(99, 102, 241, 0.45); }
+
+        .sidebar-footer {
+            padding: 12px 12px 0;
+            text-align: center;
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.6);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* --- CONTENT VIEWPORT --- */
+        .main-content { 
+            flex-grow: 1; 
+            display: flex; 
+            flex-direction: column; 
+            overflow: hidden; 
+            background: transparent;
+        }
+        
+        .top-bar {
+            height: 72px;
+            background: rgba(255, 255, 255, 0.8);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            box-shadow: var(--shadow-sm);
+            flex-shrink: 0;
+            z-index: 10;
+            backdrop-filter: blur(12px);
+        }
+
+        .top-bar h1 { 
+            font-family: 'Poppins', sans-serif; 
+            font-size: 20px; 
+            color: var(--primary); 
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .top-bar .subtitle-badge {
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 6px 14px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 8px rgba(0, 106, 78, 0.08);
+        }
+
+        .display-area { 
+            flex-grow: 1; 
+            padding: 40px; 
+            overflow-y: auto; 
+        }
+
+        /* --- SECTIONS INTERACTIVE VISIBILITY --- */
+        .content-section { 
+            display: none; 
+            animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1); 
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        
+        .content-section.active { 
+            display: block; 
+        }
+
+        @keyframes slideUp { 
+            from { opacity: 0; transform: translateY(12px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+
+        /* KPI Cards Layout */
+        .kpi-row { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); 
+            gap: 24px; 
+            margin-bottom: 24px; 
+        }
+        
+        .kpi-card { 
+            background: var(--bg-card); 
+            padding: 24px; 
+            border-radius: var(--radius-md); 
+            border: 1px solid var(--border); 
+            box-shadow: var(--shadow-sm); 
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(8px);
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+            border-color: rgba(0, 106, 78, 0.25);
+        }
+
+        /* Card border-top color-coding utilities */
+        .border-teal { border-top: 4px solid #14b8a6 !important; }
+        .border-indigo { border-top: 4px solid #6366f1 !important; }
+        .border-emerald { border-top: 4px solid #10b981 !important; }
+        .border-amber { border-top: 4px solid #f59e0b !important; }
+        .border-rose { border-top: 4px solid #f43f5e !important; }
+        .border-violet { border-top: 4px solid #a855f7 !important; }
+        .border-blue { border-top: 4px solid #3b82f6 !important; }
+
+        .kpi-label { 
+            font-size: 11px; 
+            font-weight: 700; 
+            color: var(--text-secondary); 
+            text-transform: uppercase; 
+            letter-spacing: 0.05em; 
+            margin-bottom: 8px;
+        }
+        
+        .kpi-value { 
+            font-size: 28px; 
+            font-weight: 700; 
+            color: var(--text-primary); 
+            margin-bottom: 6px;
+            letter-spacing: -0.02em;
+        }
+        
+        .kpi-trend { 
+            font-size: 12px; 
+            display: flex; 
+            align-items: center; 
+            gap: 6px; 
+            font-weight: 600; 
+            color: var(--primary); 
+        }
+
+        /* General Tables Styling */
+        .data-table-container { 
+            background: var(--bg-card); 
+            border-radius: var(--radius-md); 
+            border: 1px solid var(--border); 
+            overflow: hidden; 
+            box-shadow: var(--shadow-sm);
+            margin-top: 12px;
+            backdrop-filter: blur(8px);
+        }
+        
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            font-size: 13.5px; 
+            text-align: left;
+        }
+        
+        th { 
+            background: linear-gradient(90deg, #e6f4ea 0%, #ecfeff 100%); 
+            padding: 14px 20px; 
+            font-weight: 700; 
+            color: var(--primary-dark); 
+            border-bottom: 2px solid rgba(0, 106, 78, 0.15); 
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        td { 
+            padding: 14px 20px; 
+            border-bottom: 1px solid rgba(0, 106, 78, 0.06); 
+            color: var(--text-secondary); 
+        }
+        
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td { 
+            background-color: rgba(0, 106, 78, 0.04); 
+        }
+        
+        .total-row { 
+            font-weight: 700; 
+            background: rgba(0, 106, 78, 0.02); 
+        }
+
+        .total-row td {
+            color: var(--primary-dark);
+            border-top: 2px solid rgba(0, 106, 78, 0.15);
+            font-weight: 700;
+        }
+
+        /* Approved Limits custom Progress bar inside tables */
+        .bar-bg {
+            width: 100px;
+            height: 8px;
+            background: rgba(0, 106, 78, 0.08);
+            border-radius: 4px;
+            overflow: hidden;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 10px;
+        }
+        .bar-inner {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981 0%, #0d9488 100%);
+            border-radius: 4px;
+        }
+
+        /* Split Panels */
+        .grid-2 { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); 
+            gap: 24px; 
+        }
+        
+        .info-panel { 
+            background: var(--bg-card); 
+            padding: 30px; 
+            border-radius: var(--radius-md); 
+            border: 1px solid var(--border); 
+            box-shadow: var(--shadow-sm);
+            backdrop-filter: blur(8px);
+            transition: all 0.2s ease;
+        }
+        
+        .info-panel h3 { 
+            color: var(--primary); 
+            margin-bottom: 20px; 
+            font-size: 16px; 
+            border-bottom: 2px solid rgba(0, 106, 78, 0.1); 
+            padding-bottom: 12px; 
+            font-weight: 700;
+        }
+        
+        .info-panel p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .info-panel ul { 
+            list-style: none; 
+        }
+        
+        .info-panel li { 
+            margin-bottom: 14px; 
+            font-size: 13.5px; 
+            line-height: 1.5; 
+            display: flex; 
+            gap: 12px; 
+            color: var(--text-secondary); 
+        }
+        
+        .info-panel li i { 
+            color: var(--primary); 
+            margin-top: 3px; 
+            flex-shrink: 0;
+            text-shadow: 0 0 5px rgba(0, 106, 78, 0.2);
+        }
+
+        /* Graphical Chart representation using CSS flex boxes */
+        .bar-chart-container {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            height: 250px;
+            padding: 24px 20px 12px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            margin-top: 20px;
+            background-image: linear-gradient(rgba(0,106,78,0.04) 1px, transparent 1px);
+            background-size: 100% 50px;
+            position: relative;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .chart-column {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 12%;
+            height: 100%;
+            justify-content: flex-end;
+            z-index: 2;
+        }
+
+        .chart-bar-group {
+            display: flex;
+            gap: 4px;
+            width: 100%;
+            height: 85%;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .bar-sanctioned {
+            width: 16px;
+            background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+            border-radius: 3px 3px 0 0;
+            position: relative;
+            min-height: 2px;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.35);
+        }
+
+        .bar-disbursed {
+            width: 16px;
+            background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+            border-radius: 3px 3px 0 0;
+            position: relative;
+            min-height: 2px;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
+        }
+
+        .bar-val {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 9px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .chart-label {
+            margin-top: 10px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .chart-legend {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-top: 16px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        /* Timeline roadmap style */
+        .timeline-container {
+            position: relative;
+            padding-left: 28px;
+            border-left: 2px dashed rgba(0, 106, 78, 0.2);
+            margin-left: 12px;
+            margin-top: 16px;
+        }
+
+        .timeline-event {
+            position: relative;
+            margin-bottom: 28px;
+        }
+
+        .timeline-event:last-child {
+            margin-bottom: 0;
+        }
+
+        .timeline-event::before {
+            content: '';
+            position: absolute;
+            left: -35px;
+            top: 4px;
+            width: 10px;
+            height: 10px;
+            background: #ffffff;
+            border-radius: 50%;
+            border: 3px solid #10b981;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.8);
+            z-index: 2;
+        }
+
+        .timeline-date {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 12.5px;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .timeline-title {
+            font-weight: 700;
+            color: var(--text-primary);
+            font-size: 14.5px;
+            margin-bottom: 4px;
+        }
+
+        /* Priority Tag Elements (Highly Saturated & Colorful) */
+        .tag { 
+            padding: 5px 12px; 
+            border-radius: 12px; 
+            font-size: 11px; 
+            font-weight: 700; 
+            display: inline-flex; 
+            align-items: center;
+            justify-content: center;
+            color: #ffffff !important;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-shadow: 0 1px 2px rgba(0,0,0,0.25);
+        }
+        .tag-high { 
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); 
+        }
+        .tag-mid { 
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); 
+        }
+        .tag-low { 
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); 
+        }
+
+        /* Global Scrollbar Customization */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 106, 78, 0.2);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 106, 78, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-wrapper">
+        
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <!-- 100% Vector SVG Representation of the official Green PKSF Logo with fallbacks -->
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 250" width="105" height="119" aria-label="PKSF Official Logo">
+                        <!-- Green Hexagon Outline -->
+                        <polygon points="110,15 200,65 200,155 110,205 20,155 20,65" fill="none" stroke="#006A4E" stroke-width="10" stroke-linejoin="round"/>
+                        <!-- Inner roof of the house shape -->
+                        <path d="M 50,85 L 110,50 L 170,85" fill="none" stroke="#006A4E" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M 55,100 L 110,68 L 165,100" fill="none" stroke="#006A4E" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Verticle pillars on sides -->
+                        <line x1="50" y1="85" x2="50" y2="165" stroke="#006A4E" stroke-width="12" stroke-linecap="round"/>
+                        <line x1="170" y1="85" x2="170" y2="165" stroke="#006A4E" stroke-width="12" stroke-linecap="round"/>
+                        <!-- Original Bangla Text inside the hexagon -->
+                        <text x="110" y="105" font-family="'Hind Siliguri', 'Inter', sans-serif" font-size="21" font-weight="900" fill="#006A4E" text-anchor="middle">পল্লী</text>
+                        <text x="110" y="132" font-family="'Hind Siliguri', 'Inter', sans-serif" font-size="18" font-weight="900" fill="#006A4E" text-anchor="middle">কর্ম-সহায়ক</text>
+                        <text x="110" y="159" font-family="'Hind Siliguri', 'Inter', sans-serif" font-size="21" font-weight="900" fill="#006A4E" text-anchor="middle">ফাউন্ডেশন</text>
+                        <!-- PKSF Text Below Hexagon -->
+                        <text x="110" y="244" font-family="'Poppins', 'Inter', sans-serif" font-size="38" font-weight="900" fill="#006A4E" text-anchor="middle" letter-spacing="2">PKSF</text>
+                    </svg>
+                </div>
+                <h2>CES Unit Dashboard</h2>
+            </div>
+            
+            <div class="nav-container">
+                <div class="nav-instruction">Dashboard Navigation:</div>
+                
+                <button class="dashboard-btn active" onclick="showTab('welcome', this)">
+                    <i class="fa-solid fa-house"></i>
+                    <span>1. Welcome Screen</span>
+                </button>
+                
+                <button class="dashboard-btn" onclick="showTab('intention', this)">
+                    <i class="fa-solid fa-bullseye"></i>
+                    <span>2. Our Intention</span>
+                </button>
+                
+                <button class="dashboard-btn" onclick="showTab('definition', this)">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span>3. What is CES?</span>
+                </button>
+                
+                <button class="dashboard-btn" onclick="showTab('mitigation', this)">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>4. Risk Mitigation Avenues</span>
+                </button>
+                
+                <button class="dashboard-btn" onclick="showTab('roadmap', this)">
+                    <i class="fa-solid fa-route"></i>
+                    <span>5. Journey of CES</span>
+                </button>
+                
+                <button class="dashboard-btn" onclick="showTab('glance', this)">
+                    <i class="fa-solid fa-gauge"></i>
+                    <span>6. CES at a Glance</span>
+                </button>
+                
+                <button class="dashboard-btn" onclick="showTab('bank-limits', this)">
+                    <i class="fa-solid fa-building-columns"></i>
+                    <span>7. Approved Bank Limits</span>
+                </button>
+                
+                <button class="dashboard-btn" onclick="showTab('po-limits', this)">
+                    <i class="fa-solid fa-users-gear"></i>
+                    <span>8. Approved PO Limits</span>
+                </button>
+                
+                <button class="dashboard-btn" onclick="showTab('bank-disbursed', this)">
+                    <i class="fa-solid fa-money-bill-transfer"></i>
+                    <span>9. Bank Disbursement Status</span>
+                </button>
+                
+                <button class="dashboard-btn" onclick="showTab('po-receiving', this)">
+                    <i class="fa-solid fa-hand-holding-dollar"></i>
+                    <span>10. PO Loan Receiving Status</span>
+                </button>
+                
+                <button class="dashboard-btn" onclick="showTab('decisions', this)">
+                    <i class="fa-solid fa-gavel"></i>
+                    <span>11. Management Decisions</span>
+                </button>
+                
+                <button class="dashboard-btn" onclick="showTab('challenges', this)">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <span>12. Challenges & Needs</span>
+                </button>
+                
+                <button class="dashboard-btn" onclick="showTab('conclusion', this)">
+                    <i class="fa-solid fa-envelope"></i>
+                    <span>13. Final Contact</span>
+                </button>
+            </div>
+
+            <div class="sidebar-footer">
+                <p>CES UNIT | PKSF</p>
+                <p style="margin-top: 4px; font-size: 9px; opacity: 0.7;">Last Update: May 2026</p>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT VIEWPORT -->
+        <main class="main-content">
+            
+            <div class="top-bar">
+                <h1 id="tab-title">Welcome Screen</h1>
+                <div class="subtitle-badge">
+                    <i class="fa-solid fa-calendar-days"></i>
+                    <span>Reporting Period: 2024-2025</span>
+                </div>
+            </div>
+
+            <div class="display-area">
+                
+                <!-- SECTION 1: WELCOME SCREEN -->
+                <div id="welcome" class="content-section active">
+                    <div class="info-panel" style="text-align: center; padding: 60px 40px; background: linear-gradient(135deg, #006A4E 0%, #0d9488 50%, #ca8a04 100%); border: none; box-shadow: 0 10px 30px rgba(0, 106, 78, 0.3);">
+                        <div style="margin-bottom: 25px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.15));">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 250" width="130" height="148" aria-label="PKSF Logo">
+                                <polygon points="110,15 200,65 200,155 110,205 20,155 20,65" fill="none" stroke="#ffffff" stroke-width="10" stroke-linejoin="round"/>
+                                <path d="M 50,85 L 110,50 L 170,85" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M 55,100 L 110,68 L 165,100" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                                <line x1="50" y1="85" x2="50" y2="165" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+                                <line x1="170" y1="85" x2="170" y2="165" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+                                <text x="110" y="105" font-family="'Hind Siliguri', 'Inter', sans-serif" font-size="21" font-weight="900" fill="#ffffff" text-anchor="middle">পল্লী</text>
+                                <text x="110" y="132" font-family="'Hind Siliguri', 'Inter', sans-serif" font-size="18" font-weight="900" fill="#ffffff" text-anchor="middle">কর্ম-সহায়ক</text>
+                                <text x="110" y="159" font-family="'Hind Siliguri', 'Inter', sans-serif" font-size="21" font-weight="900" fill="#ffffff" text-anchor="middle">ফাউন্ডেশন</text>
+                                <text x="110" y="244" font-family="'Poppins', 'Inter', sans-serif" font-size="38" font-weight="900" fill="#ffffff" text-anchor="middle" letter-spacing="2">PKSF</text>
+                            </svg>
+                        </div>
+                        <h2 style="font-size: 36px; color: #ffffff; font-weight: 700; margin-bottom: 8px; font-family: 'Poppins', sans-serif; letter-spacing: -0.02em; text-shadow: 0 2px 4px rgba(0,0,0,0.15);">Credit Enhancement Scheme (CES)</h2>
+                        <h3 style="font-size: 20px; color: rgba(255, 255, 255, 0.9); font-weight: 500; margin-bottom: 30px; text-shadow: 0 1px 2px rgba(0,0,0,0.15);">Palli Karma-Sahayak Foundation (PKSF)</h3>
+                        <p style="font-size: 16px; color: #facc15; font-weight: 700; text-shadow: 0 1px 2px rgba(0,0,0,0.2);">Bridging Microfinance & Formal Banking — Building Financial Inclusion</p>
+                    </div>
+                </div>
+
+                <!-- SECTION 2: OUR INTENTION -->
+                <div id="intention" class="content-section">
+                    <div class="info-panel" style="margin-bottom: 25px;">
+                        <h3>Credit Enhancement Scheme (CES) by PKSF</h3>
+                        <p style="margin-bottom: 24px; font-weight: 600; color: var(--text-primary);">The scheme aims to achieve several key objectives within the financial ecosystem:</p>
+                        <ul style="list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+                            <li>
+                                <div style="padding: 20px; border: 1px solid var(--border); border-radius: var(--radius-md); background: #ffffff; height: 100%;">
+                                    <strong style="color: var(--primary); display: block; font-size: 14px; margin-bottom: 8px; font-weight: 600;"><i class="fa-solid fa-arrow-right-to-bracket" style="margin-right: 8px;"></i> Facilitate Access</strong>
+                                    To facilitate access to commercial bank loans for Partner Organizations (POs) of PKSF.
+                                </div>
+                            </li>
+                            <li>
+                                <div style="padding: 20px; border: 1px solid var(--border); border-radius: var(--radius-md); background: #ffffff; height: 100%;">
+                                    <strong style="color: var(--primary); display: block; font-size: 14px; margin-bottom: 8px; font-weight: 600;"><i class="fa-solid fa-link" style="margin-right: 8px;"></i> Bridge the Gap</strong>
+                                    To bridge the gap between microfinance institutions and the formal banking sector.
+                                </div>
+                            </li>
+                            <li>
+                                <div style="padding: 20px; border: 1px solid var(--border); border-radius: var(--radius-md); background: #ffffff; height: 100%;">
+                                    <strong style="color: var(--primary); display: block; font-size: 14px; margin-bottom: 8px; font-weight: 600;"><i class="fa-solid fa-shield-halved" style="margin-right: 8px;"></i> Provide Credit Guarantee</strong>
+                                    To provide credit guarantee support to banks, reducing their risk in lending to MFIs.
+                                </div>
+                            </li>
+                            <li>
+                                <div style="padding: 20px; border: 1px solid var(--border); border-radius: var(--radius-md); background: #ffffff; height: 100%;">
+                                    <strong style="color: var(--primary); display: block; font-size: 14px; margin-bottom: 8px; font-weight: 600;"><i class="fa-solid fa-chart-line" style="margin-right: 8px;"></i> Expand Financial Inclusion</strong>
+                                    To expand financial inclusion by enabling POs to scale up their microfinance operations.
+                                </div>
+                            </li>
+                            <li style="grid-column: 1 / -1;">
+                                <div style="padding: 20px; border: 1px solid var(--border); border-radius: var(--radius-md); background: #ffffff; height: 100%;">
+                                    <strong style="color: var(--primary); display: block; font-size: 14px; margin-bottom: 8px; font-weight: 600;"><i class="fa-solid fa-network-wired" style="margin-right: 8px;"></i> Strengthen Ecosystem</strong>
+                                    To strengthen the financial ecosystem connecting PKSF, banks, and grassroots-level borrowers.
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- SECTION 3: WHAT IS CES -->
+                <div id="definition" class="content-section">
+                    <div class="grid-2">
+                        <div class="info-panel">
+                            <h3>Concept & Core Definition</h3>
+                            <p style="margin-bottom: 15px;">CES is an innovative financial mechanism introduced by PKSF to facilitate access to commercial bank loans for Partner Organizations (POs).</p>
+                            <p style="margin-bottom: 15px;">It provides a guarantee cover to banks, enabling POs to access formal credit at scale. The scheme bridges the gap between microfinance institutions and the formal banking sector.</p>
+                        </div>
+                        <div class="info-panel">
+                            <h3>Key Scheme Components</h3>
+                            <ul style="margin-top: 5px;">
+                                <li style="margin-bottom: 15px;">
+                                    <i class="fa-solid fa-shield-halved"></i>
+                                    <div>
+                                        <strong>Guarantee Cover:</strong>
+                                        <p style="font-size: 12.5px; margin-top: 2px;">Up to 15% Claim Cap on total disbursed loan amount.</p>
+                                    </div>
+                                </li>
+                                <li style="margin-bottom: 15px;">
+                                    <i class="fa-solid fa-building-columns"></i>
+                                    <div>
+                                        <strong>Bank Partnerships:</strong>
+                                        <p style="font-size: 12.5px; margin-top: 2px;">11 partner banks onboarded with BDT 4,150 Crore approved limits.</p>
+                                    </div>
+                                </li>
+                                <li>
+                                    <i class="fa-solid fa-users"></i>
+                                    <div>
+                                        <strong>PO Network:</strong>
+                                        <p style="font-size: 12.5px; margin-top: 2px;">46 Partner Organizations approved under the scheme framework.</p>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 4: RISK MITIGATION -->
+                <div id="mitigation" class="content-section">
+                    <div class="grid-2">
+                        <div class="info-panel">
+                            <h3>Appraisal & Selection Process</h3>
+                            <p style="margin-bottom: 15px; font-weight: 600;">How PKSF mitigates initial default risk:</p>
+                            <ul style="margin-bottom: 20px;">
+                                <li><i class="fa-solid fa-circle-check"></i> <div><strong>Rigorous Vetting:</strong> Participating POs under CES will be selected based on specific rating criteria.</div></li>
+                                <li><i class="fa-solid fa-circle-check"></i> <div><strong>Performance Focus:</strong> Only POs with high rating and consistent performance will be selected for this scheme.</div></li>
+                                <li><i class="fa-solid fa-circle-check"></i> <div><strong>Inherent Mitigation:</strong> This intense appraisal process will mitigate risk of default by selecting the best performers.</div></li>
+                            </ul>
+                            
+                            <h3>Continuous Monitoring Mechanism</h3>
+                            <p style="margin-bottom: 10px;">Post-disbursement safety nets:</p>
+                            <ul>
+                                <li><i class="fa-solid fa-circle-check"></i> <div>After loan disbursement under CES, POs will be monitored by the Operations department and Internal Audit department of PKSF.</div></li>
+                                <li><i class="fa-solid fa-circle-check"></i> <div>Any irregularities in PO's operations will be identified and addressed through this regular monitoring system.</div></li>
+                                <li><i class="fa-solid fa-circle-check"></i> <div>PKSF also has an <strong>Early Warning System</strong> that will let the Bank know if any risk of default is about to arise.</div></li>
+                            </ul>
+                        </div>
+                        <div class="info-panel" style="background-color: var(--primary-light); border-left: 4px solid var(--primary);">
+                            <h3>The Guarantee Framework & Claim Cap</h3>
+                            <p style="margin-bottom: 15px; font-weight: 700; color: var(--primary-dark);">Under CES, the participating banks receive a 15% Claim Cap over the total disbursed loan amount upon default.</p>
+                            <p style="margin-bottom: 15px; line-height: 1.6;">Considering the risk of individual POs, banks can claim up to 100% guarantee for a loan, if it falls under the Claim Cap. Thus, the risk of default will be further mitigated.</p>
+                            <div style="text-align: center; margin-top: 40px; font-size: 64px; color: var(--primary); opacity: 0.8;">
+                                <i class="fa-solid fa-shield-halved"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 5: ROADMAP -->
+                <div id="roadmap" class="content-section">
+                    <div class="info-panel">
+                        <h3>Historical Milestones of the CES Journey</h3>
+                        <div class="timeline-container">
+                            <div class="timeline-event">
+                                <div class="timeline-date">23 December 2024</div>
+                                <div class="timeline-title">Policy Approved</div>
+                                <p style="font-size: 13px;">CES policy formally approved by PKSF Governing Body.</p>
+                            </div>
+                            <div class="timeline-event">
+                                <div class="timeline-date">24 May 2025</div>
+                                <div class="timeline-title">Ceremonial Inauguration</div>
+                                <p style="font-size: 13px;">Official ceremonial inauguration of the Credit Enhancement Scheme with MFI-Bank leadership.</p>
+                            </div>
+                            <div class="timeline-event">
+                                <div class="timeline-date">1 July 2025</div>
+                                <div class="timeline-title">Activation</div>
+                                <p style="font-size: 13px;">CES officially activated and fully operationalized.</p>
+                            </div>
+                            <div class="timeline-event" style="margin-bottom: 0;">
+                                <div class="timeline-date">23 September 2025</div>
+                                <div class="timeline-title">First Loan Disbursement</div>
+                                <p style="font-size: 13px;">First loan successfully disbursed under the Credit Enhancement Scheme framework.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 6: CES AT A GLANCE -->
+                <div id="glance" class="content-section">
+                    <div class="kpi-row">
+                        <div class="kpi-card border-teal">
+                            <div class="kpi-label">Onboarded Banks</div>
+                            <div class="kpi-value">11</div>
+                            <div class="kpi-trend"><i class="fa-solid fa-building-columns"></i> Onboarded</div>
+                        </div>
+                        <div class="kpi-card border-indigo">
+                            <div class="kpi-label">Enrolled POs</div>
+                            <div class="kpi-value">46</div>
+                            <div class="kpi-trend"><i class="fa-solid fa-users"></i> Enrolled</div>
+                        </div>
+                        <div class="kpi-card border-emerald">
+                            <div class="kpi-label">Total Disbursed</div>
+                            <div class="kpi-value">829<span style="font-size: 14px;"> Cr</span></div>
+                            <div class="kpi-trend"><i class="fa-solid fa-money-bill-wave"></i> BDT Crore</div>
+                        </div>
+                    </div>
+                    <div class="info-panel" style="background-color: var(--primary-light); border-left: 4px solid var(--primary); margin-top: 20px;">
+                        <p style="font-size: 15px; font-weight: 600; color: var(--primary-dark); line-height: 1.6; font-style: italic;">
+                            "The CES journey reflects steady institutional progress, from concept and framework design to onboarding, disbursement, and continued expansion."
+                        </p>
+                    </div>
+                </div>
+
+                <!-- SECTION 7: BANK LIMITS -->
+                <div id="bank-limits" class="content-section">
+                    <div class="kpi-row">
+                        <div class="kpi-card border-teal">
+                            <div class="kpi-label">Participating Banks</div>
+                            <div class="kpi-value">11</div>
+                        </div>
+                        <div class="kpi-card border-indigo">
+                            <div class="kpi-label">Total Approved Limit</div>
+                            <div class="kpi-value">4,150<span style="font-size: 14px;"> Cr</span></div>
+                        </div>
+                        <div class="kpi-card border-amber">
+                            <div class="kpi-label">Highest Single Limit</div>
+                            <div class="kpi-value">1,200<span style="font-size: 14px;"> Cr</span></div>
+                        </div>
+                    </div>
+                    
+                    <div class="data-table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Sl</th>
+                                    <th>Name of the Banks</th>
+                                    <th>Approved Annual Guarantee Limit (Crore BDT)</th>
+                                    <th>Limit Visualizer</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>1</td><td>BRAC Bank PLC</td><td>1,200.00</td><td><div class="bar-bg"><div class="bar-inner" style="width: 100%;"></div></div> 100%</td></tr>
+                                <tr><td>2</td><td>Mutual Trust Bank PLC</td><td>1,000.00</td><td><div class="bar-bg"><div class="bar-inner" style="width: 83.3%;"></div></div> 83%</td></tr>
+                                <tr><td>3</td><td>City Bank PLC</td><td>500.00</td><td><div class="bar-bg"><div class="bar-inner" style="width: 41.6%;"></div></div> 42%</td></tr>
+                                <tr><td>4</td><td>Prime Bank PLC</td><td>300.00</td><td><div class="bar-bg"><div class="bar-inner" style="width: 25%;"></div></div> 25%</td></tr>
+                                <tr><td>5</td><td>NCC Bank PLC</td><td>200.00</td><td><div class="bar-bg"><div class="bar-inner" style="width: 16.6%;"></div></div> 17%</td></tr>
+                                <tr><td>6</td><td>Jamuna Bank PLC</td><td>300.00</td><td><div class="bar-bg"><div class="bar-inner" style="width: 25%;"></div></div> 25%</td></tr>
+                                <tr><td>7</td><td>Mercantile Bank PLC</td><td>200.00</td><td><div class="bar-bg"><div class="bar-inner" style="width: 16.6%;"></div></div> 17%</td></tr>
+                                <tr><td>8</td><td>Trust Bank PLC</td><td>100.00</td><td><div class="bar-bg"><div class="bar-inner" style="width: 8.3%;"></div></div> 8%</td></tr>
+                                <tr><td>9</td><td>Commercial Bank of Ceylon</td><td>200.00</td><td><div class="bar-bg"><div class="bar-inner" style="width: 16.6%;"></div></div> 17%</td></tr>
+                                <tr><td>10</td><td>Southeast Bank PLC</td><td>50.00</td><td><div class="bar-bg"><div class="bar-inner" style="width: 4.1%;"></div></div> 4%</td></tr>
+                                <tr><td>11</td><td>UBICO</td><td>100.00</td><td><div class="bar-bg"><div class="bar-inner" style="width: 8.3%;"></div></div> 8%</td></tr>
+                                <tr class="total-row"><td>-</td><td>Total approved limit</td><td>4,150.00</td><td>-</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- SECTION 8: PO LIMITS -->
+                <div id="po-limits" class="content-section">
+                    <div class="kpi-row">
+                        <div class="kpi-card border-blue">
+                            <div class="kpi-label">Total Enrolled POs</div>
+                            <div class="kpi-value">46</div>
+                        </div>
+                        <div class="kpi-card border-indigo">
+                            <div class="kpi-label">Total Approved Limit</div>
+                            <div class="kpi-value">2,000<span style="font-size: 14px;"> Cr</span></div>
+                        </div>
+                        <div class="kpi-card border-rose">
+                            <div class="kpi-label">Highest Single PO Limit</div>
+                            <div class="kpi-value">420<span style="font-size: 14px;"> Cr</span></div>
+                        </div>
+                    </div>
+                    
+                    <div class="data-table-container" style="max-height: 310px; overflow-y: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Sl</th>
+                                    <th>Name of the PO</th>
+                                    <th>Approved Annual Loan Limit (Crore BDT)</th>
+                                    <th>Share (%)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>1</td><td>Jagorani Chakra Foundation</td><td>420.00</td><td>21.0%</td></tr>
+                                <tr><td>2</td><td>Centre for Development Innovation and Practices</td><td>200.00</td><td>10.0%</td></tr>
+                                <tr><td>3</td><td>PIDIM FOUNDATION</td><td>150.00</td><td>7.5%</td></tr>
+                                <tr><td>4</td><td>Society Development Committee (SDC)</td><td>100.00</td><td>5.0%</td></tr>
+                                <tr><td>5</td><td>Society for Development Initiatives (SDI)</td><td>75.00</td><td>3.75%</td></tr>
+                                <tr><td>6</td><td>SDS (Shariatpur Development Society)</td><td>60.00</td><td>3.0%</td></tr>
+                                <tr><td>7</td><td>DESHA</td><td>50.00</td><td>2.5%</td></tr>
+                                <tr><td>8</td><td>Dushtha Shasthya Kendra (DSK)</td><td>50.00</td><td>2.5%</td></tr>
+                                <tr><td>9</td><td>Eco-Social Development Organization (ESDO)</td><td>50.00</td><td>2.5%</td></tr>
+                                <tr><td>10</td><td>MAMATA</td><td>50.00</td><td>2.5%</td></tr>
+                                <tr><td>11</td><td>National Development Program (NDP)</td><td>50.00</td><td>2.5%</td></tr>
+                                <tr><td>12</td><td>Social Advancement Through Unity (SATU)</td><td>50.00</td><td>2.5%</td></tr>
+                                <tr><td>13-46</td><td>Others (34 POs)</td><td>695.00</td><td>34.75%</td></tr>
+                                <tr class="total-row"><td>-</td><td>Total approved PO limit</td><td>2,000.00</td><td>100.0%</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- SECTION 9: BANK DISBURSEMENT -->
+                <div id="bank-disbursed" class="content-section">
+                    <div class="kpi-row">
+                        <div class="kpi-card border-blue">
+                            <div class="kpi-label">Total Sanctioned</div>
+                            <div class="kpi-value">1,229<span style="font-size: 14px;"> Cr</span></div>
+                        </div>
+                        <div class="kpi-card border-emerald">
+                            <div class="kpi-label">Total Disbursed</div>
+                            <div class="kpi-value">829<span style="font-size: 14px;"> Cr</span></div>
+                        </div>
+                        <div class="kpi-card border-violet">
+                            <div class="kpi-label">Active Banks</div>
+                            <div class="kpi-value">4</div>
+                        </div>
+                        <div class="kpi-card border-amber">
+                            <div class="kpi-label">Total Fee Paid</div>
+                            <div class="kpi-value">4.07<span style="font-size: 14px;"> Cr</span></div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="data-table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Sl</th>
+                                        <th>Name of the Banks</th>
+                                        <th>Sanctioned (Cr)</th>
+                                        <th>Disbursed (Cr)</th>
+                                        <th>POs</th>
+                                        <th>Fee Paid (Cr)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>1</td><td>BRAC Bank PLC</td><td>805.00</td><td>565.00</td><td>20</td><td>2.83</td></tr>
+                                    <tr><td>2</td><td>City Bank PLC</td><td>209.00</td><td>166.50</td><td>10</td><td>0.83</td></tr>
+                                    <tr><td>3</td><td>Prime Bank PLC</td><td>95.00</td><td>77.50</td><td>6</td><td>0.39</td></tr>
+                                    <tr><td>4</td><td>NCC Bank PLC</td><td>25.00</td><td>20.00</td><td>2</td><td>0.03</td></tr>
+                                    <tr><td>5</td><td>Jamuna Bank PLC</td><td>0.00</td><td>0.00</td><td>0</td><td>0.00</td></tr>
+                                    <tr><td>6</td><td>Mercantile Bank PLC</td><td>0.00</td><td>0.00</td><td>0</td><td>0.00</td></tr>
+                                    <tr><td>7</td><td>Trust Bank PLC</td><td>0.00</td><td>0.00</td><td>0</td><td>0.00</td></tr>
+                                    <tr><td>8</td><td>CBC</td><td>0.00</td><td>0.00</td><td>0</td><td>0.00</td></tr>
+                                    <tr><td>9</td><td>Southeast Bank PLC</td><td>50.00</td><td>0.00</td><td>0</td><td>0.00</td></tr>
+                                    <tr><td>10</td><td>MTB PLC</td><td>10.00</td><td>0.00</td><td>0</td><td>0.00</td></tr>
+                                    <tr><td>11</td><td>UBICO</td><td>35.00</td><td>0.00</td><td>0</td><td>0.00</td></tr>
+                                    <tr class="total-row"><td>-</td><td>Total</td><td>1,229.00</td><td>829.00</td><td>23</td><td>4.07</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="info-panel" style="display: flex; flex-direction: column; justify-content: space-between;">
+                            <h3 style="margin-bottom: 5px;">Sanctioned vs Disbursed (BDT Crore)</h3>
+                            <!-- Responsive HTML Chart mimicking the exact structure from Slide 9 -->
+                            <div class="bar-chart-container">
+                                <div class="chart-column">
+                                    <div class="chart-bar-group">
+                                        <div class="bar-sanctioned" style="height: 89.4%;"><span class="bar-val">805</span></div>
+                                        <div class="bar-disbursed" style="height: 62.7%;"><span class="bar-val">565</span></div>
+                                    </div>
+                                    <div class="chart-label">BRAC</div>
+                                </div>
+                                <div class="chart-column">
+                                    <div class="chart-bar-group">
+                                        <div class="bar-sanctioned" style="height: 23.2%;"><span class="bar-val">209</span></div>
+                                        <div class="bar-disbursed" style="height: 18.5%;"><span class="bar-val">167</span></div>
+                                    </div>
+                                    <div class="chart-label">City</div>
+                                </div>
+                                <div class="chart-column">
+                                    <div class="chart-bar-group">
+                                        <div class="bar-sanctioned" style="height: 10.5%;"><span class="bar-val">95</span></div>
+                                        <div class="bar-disbursed" style="height: 8.6%;"><span class="bar-val">78</span></div>
+                                    </div>
+                                    <div class="chart-label">Prime</div>
+                                </div>
+                                <div class="chart-column">
+                                    <div class="chart-bar-group">
+                                        <div class="bar-sanctioned" style="height: 2.7%;"><span class="bar-val">25</span></div>
+                                        <div class="bar-disbursed" style="height: 2.2%;"><span class="bar-val">20</span></div>
+                                    </div>
+                                    <div class="chart-label">NCC</div>
+                                </div>
+                                <div class="chart-column">
+                                    <div class="chart-bar-group">
+                                        <div class="bar-sanctioned" style="height: 5.5%;"><span class="bar-val">50</span></div>
+                                        <div class="bar-disbursed" style="height: 0%;"><span class="bar-val">0</span></div>
+                                    </div>
+                                    <div class="chart-label">Southeast</div>
+                                </div>
+                                <div class="chart-column">
+                                    <div class="chart-bar-group">
+                                        <div class="bar-sanctioned" style="height: 3.8%;"><span class="bar-val">35</span></div>
+                                        <div class="bar-disbursed" style="height: 0%;"><span class="bar-val">0</span></div>
+                                    </div>
+                                    <div class="chart-label">UBICO</div>
+                                </div>
+                                <div class="chart-column">
+                                    <div class="chart-bar-group">
+                                        <div class="bar-sanctioned" style="height: 1.1%;"><span class="bar-val">10</span></div>
+                                        <div class="bar-disbursed" style="height: 0%;"><span class="bar-val">0</span></div>
+                                    </div>
+                                    <div class="chart-label">MTB</div>
+                                </div>
+                            </div>
+                            <div class="chart-legend">
+                                <span style="display: flex; align-items: center; gap: 6px;"><span style="display:inline-block; width:12px; height:12px; background:var(--primary); border-radius:3px;"></span> Sanctioned</span>
+                                <span style="display: flex; align-items: center; gap: 6px;"><span style="display:inline-block; width:12px; height:12px; background:var(--success); border-radius:3px;"></span> Disbursed</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 10: PO RECEIVING -->
+                <div id="po-receiving" class="content-section">
+                    <div class="kpi-row">
+                        <div class="kpi-card border-teal">
+                            <div class="kpi-label">Used Full Limit</div>
+                            <div class="kpi-value">9 <span style="font-size:12px; color:var(--text-muted);">POs</span></div>
+                            <div class="kpi-trend">BDT 300 Crore</div>
+                        </div>
+                        <div class="kpi-card border-amber">
+                            <div class="kpi-label">Expected Full Limit</div>
+                            <div class="kpi-value">14 <span style="font-size:12px; color:var(--text-muted);">POs</span></div>
+                            <div class="kpi-trend">BDT 529 Crore</div>
+                        </div>
+                        <div class="kpi-card border-emerald">
+                            <div class="kpi-label">Subtotal Active</div>
+                            <div class="kpi-value">23 <span style="font-size:12px; color:var(--text-muted);">POs</span></div>
+                            <div class="kpi-trend">BDT 829 Crore</div>
+                        </div>
+                        <div class="kpi-card border-blue">
+                            <div class="kpi-label">Total Fee Collected</div>
+                            <div class="kpi-value">9.75<span style="font-size: 14px;"> Cr</span></div>
+                            <div class="kpi-trend">BDT Crore</div>
+                        </div>
+                    </div>
+                    
+                    <div class="data-table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Particulars</th>
+                                    <th>Number of PO</th>
+                                    <th>Bank Loan Received Under CES (Cr BDT)</th>
+                                    <th>Bank Loan Received Without CES (Cr BDT)</th>
+                                    <th>Fee Paid (Crore BDT)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Used full loan limit</td><td>9</td><td>300.00</td><td>-</td><td>1.50</td></tr>
+                                <tr><td>Expected to use the full loan limit</td><td>14</td><td>529.00</td><td>-</td><td>5.28</td></tr>
+                                <tr class="total-row"><td>Subtotal</td><td>23</td><td>829.00</td><td>-</td><td>6.78</td></tr>
+                                <tr><td>Not received any bank loan</td><td>-</td><td>-</td><td>-</td><td>2.98</td></tr>
+                                <tr><td>Received only nonguaranteed loan (Didn't sign agreement with PKSF)</td><td>2</td><td>-</td><td>-</td><td>0.13</td></tr>
+                                <tr class="total-row"><td>Total</td><td>-</td><td>-</td><td>-</td><td>9.75</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- SECTION 11: MANAGEMENT DECISIONS -->
+                <div id="decisions" class="content-section">
+                    <div class="info-panel" style="margin-bottom: 25px;">
+                        <h3>Crucial Management Decision Log</h3>
+                        <div class="data-table-container" style="box-shadow: none; border-radius: 8px;">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th style="width: 50px;">Sl</th>
+                                        <th>Specific Issue / Question</th>
+                                        <th style="width: 150px;">Priority Tag</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>1</td>
+                                        <td>Will the fee of the CODEC be refunded?</td>
+                                        <td><span class="tag tag-high">Critical / High</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>2</td>
+                                        <td>POs that signed agreements and paid guarantee fees but have not taken any type of bank loan, will their fees be adjustable against the annual limit received in the 2026-27 FY?</td>
+                                        <td><span class="tag tag-high">Critical / High</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>3</td>
+                                        <td>POs that signed agreements and paid guarantee fees, have not taken a guaranteed bank loan but taken a non-guaranteed loan, will their fees be adjustable against the annual limit received in the 2026-27 FY?</td>
+                                        <td><span class="tag tag-mid">Medium Priority</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>4</td>
+                                        <td>Guarantee fee for the POs should be revised or not?</td>
+                                        <td><span class="tag tag-mid">Medium Priority</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 12: CHALLENGES & NEEDS -->
+                <div id="challenges" class="content-section">
+                    <div class="grid-2">
+                        <div class="info-panel">
+                            <h3 style="color: var(--danger); border-bottom-color: var(--danger-light);"><i class="fa-solid fa-triangle-exclamation" style="margin-right: 8px;"></i> Major challenges for the POs</h3>
+                            <ul style="margin-top: 10px;">
+                                <li style="margin-bottom: 15px;">
+                                    <i class="fa-solid fa-circle-exclamation" style="color: var(--danger); margin-top: 3px;"></i>
+                                    <div><strong>Business Slowdown:</strong> Slowdown of small businesses driven by severe, persistent inflation.</div>
+                                </li>
+                                <li style="margin-bottom: 15px;">
+                                    <i class="fa-solid fa-circle-exclamation" style="color: var(--danger); margin-top: 3px;"></i>
+                                    <div><strong>High Interest Rates:</strong> High interest rate of the bank loans.</div>
+                                </li>
+                                <li style="margin-bottom: 15px;">
+                                    <i class="fa-solid fa-circle-exclamation" style="color: var(--danger); margin-top: 3px;"></i>
+                                    <div><strong>FDR Lien Exemptions:</strong> A few banks are not giving exemptions of FDR liens.</div>
+                                </li>
+                                <li>
+                                    <i class="fa-solid fa-circle-exclamation" style="color: var(--danger); margin-top: 3px;"></i>
+                                    <div><strong>MRA NOC Mandate:</strong> Few banks are mandatorily taking the NOC of MRA.</div>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div class="info-panel">
+                            <h3><i class="fa-solid fa-building-columns" style="margin-right: 8px;"></i> Major challenges for the Banks</h3>
+                            <ul style="margin-top: 10px;">
+                                <li style="margin-bottom: 15px;">
+                                    <i class="fa-solid fa-shield-halved" style="color: var(--primary); margin-top: 3px;"></i>
+                                    <div><strong>Novel Concept Adaptation:</strong> Since CES is a new concept, it takes time for the management and boards of directors of the banks to gain confidence in it.</div>
+                                </li>
+                                <li style="margin-bottom: 15px;">
+                                    <i class="fa-solid fa-circle-nodes" style="color: var(--primary); margin-top: 3px;"></i>
+                                    <div><strong>No Separate Processing Cells:</strong> No separate unit in all banks to process MFI loans.</div>
+                                </li>
+                                <li style="margin-bottom: 15px;">
+                                    <i class="fa-solid fa-calculator" style="color: var(--primary); margin-top: 3px;"></i>
+                                    <div><strong>Cost-benefit Treatment:</strong> Banks do the cost-benefit analysis of the scheme differently and treat the fee as an extra cost.</div>
+                                </li>
+                                <li>
+                                    <i class="fa-solid fa-handshake-slash" style="color: var(--primary); margin-top: 3px;"></i>
+                                    <div><strong>Negative PO Influencing:</strong> Few POs are negatively influencing the banks.</div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="info-panel" style="margin-top: 25px; border-left: 4px solid var(--warning); background: var(--warning-light);">
+                        <h3 style="color: var(--warning); border-bottom-color: rgba(245, 158, 11, 0.2);">Needs/challenges for CES Unit at PKSF</h3>
+                        <ul style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 10px;">
+                            <li><i class="fa-solid fa-user-plus" style="color: var(--warning);"></i> <strong>Manpower:</strong> Additional manpower with a strong personality, skilled in communication, and sound knowledge of the financial sector to deal with advanced-level stakeholders.</li>
+                            <li><i class="fa-solid fa-database" style="color: var(--warning);"></i> <strong>Data Management:</strong> Database management is currently being done through Excel and Google Sheets, which is time-consuming and somewhat complex.</li>
+                            <li><i class="fa-solid fa-people-group" style="color: var(--warning);"></i> <strong>Stable Structure:</strong> Need a dedicated stable team.</li>
+                            <li><i class="fa-solid fa-thumbs-up" style="color: var(--warning);"></i> <strong>COU Support:</strong> Reasonable recommendation from the COU.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- SECTION 13: CONCLUSION -->
+                <div id="conclusion" class="content-section">
+                    <div class="info-panel" style="text-align: center; padding: 60px 30px; background: linear-gradient(135deg, #ffffff 0%, var(--primary-light) 100%); border: 1px solid var(--border); box-shadow: var(--shadow-sm);">
+                        <div style="margin-bottom: 25px;">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 250" width="100" height="114" aria-label="PKSF Logo">
+                                <polygon points="110,15 200,65 200,155 110,205 20,155 20,65" fill="none" stroke="#006A4E" stroke-width="10" stroke-linejoin="round"/>
+                                <path d="M 50,85 L 110,50 L 170,85" fill="none" stroke="#006A4E" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M 55,100 L 110,68 L 165,100" fill="none" stroke="#006A4E" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                                <line x1="50" y1="85" x2="50" y2="165" stroke="#006A4E" stroke-width="12" stroke-linecap="round"/>
+                                <line x1="170" y1="85" x2="170" y2="165" stroke="#006A4E" stroke-width="12" stroke-linecap="round"/>
+                                <text x="110" y="105" font-family="'Hind Siliguri', 'Inter', sans-serif" font-size="21" font-weight="900" fill="#006A4E" text-anchor="middle">পল্লী</text>
+                                <text x="110" y="132" font-family="'Hind Siliguri', 'Inter', sans-serif" font-size="18" font-weight="900" fill="#006A4E" text-anchor="middle">কর্ম-সহায়ক</text>
+                                <text x="110" y="159" font-family="'Hind Siliguri', 'Inter', sans-serif" font-size="21" font-weight="900" fill="#006A4E" text-anchor="middle">ফাউন্ডেশন</text>
+                                <text x="110" y="244" font-family="'Poppins', 'Inter', sans-serif" font-size="38" font-weight="900" fill="#006A4E" text-anchor="middle" letter-spacing="2">PKSF</text>
+                            </svg>
+                        </div>
+                        <h2 style="font-size: 36px; color: var(--primary); font-weight: 700; margin-bottom: 12px; font-family: 'Poppins', sans-serif; letter-spacing: -0.02em;">Thank You</h2>
+                        <h3 style="font-size: 18px; color: var(--text-primary); font-weight: 600; margin-bottom: 8px;">Palli Karma-Sahayak Foundation (PKSF)</h3>
+                        <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 25px;">Credit Enhancement Scheme (CES) — Bridging Microfinance and Formal Banking</p>
+                        <p style="font-size: 13.5px; font-weight: 700; color: var(--primary);">For further information, please contact the CES Unit, PKSF</p>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+    </div>
+
+    <!-- TAB SWITCHING INTERACTION SCRIPT -->
+    <script>
+        const titles = {
+            'welcome': 'Welcome Screen',
+            'intention': 'Our Intention',
+            'definition': 'What is the Credit Enhancement Scheme (CES)?',
+            'mitigation': 'Declared Risk Mitigation Avenues of CES',
+            'roadmap': 'Journey of CES',
+            'glance': 'CES at a Glance — Key Milestones',
+            'bank-limits': 'Approved Guarantee Limit for the Banks',
+            'po-limits': 'Approved Loan Limit for the POs',
+            'bank-disbursed': 'Loan Disbursement Status of the Banks',
+            'po-receiving': 'Loan Receiving Status of the POs',
+            'decisions': 'Issues require management decisions',
+            'challenges': 'Challenges & Unit Requirements',
+            'conclusion': 'Final Contact'
+        };
+
+        function showTab(tabId, element) {
+            // 1. Change Top-bar Title dynamically
+            document.getElementById('tab-title').innerText = titles[tabId];
+
+            // 2. Hide all content panels and show current active panel
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(tabId).classList.add('active');
+
+            // 3. Update Nav Button Highlight State
+            document.querySelectorAll('.dashboard-btn').forEach(button => {
+                button.classList.remove('active');
+            });
+            element.classList.add('active');
+        }
+    </script>
+</body>
+</html>
